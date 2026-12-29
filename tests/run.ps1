@@ -1,6 +1,5 @@
 #!/usr/bin/env pwsh
 # Checks the package of pack.ps1: NuGet unpacks the very files of build.ps1, and the SDK in it builds programs in C#, Visual Basic and F#.
-# Needs a 64-bit ARM machine: the assemblies that had precompiled code name that processor.
 . "$PSScriptRoot/../files.ps1"
 $dotnet = $env:DOTNET ? $env:DOTNET : 'dotnet'
 $artifacts = Get-FullPath "$PSScriptRoot/../artifacts"

@@ -20,9 +20,10 @@ The package `LeXtudio.PortableSdk` has the version of the SDK in it. A fourth nu
 Left out are native programs and libraries, the .NET runtime, translations, tools that a build in one process does not use, workloads, the SDKs for
 WebAssembly, what is for the .NET Framework's MSBuild, and the documentation of the reference assemblies.
 
-Changed are the assemblies with precompiled code (ReadyToRun): it is for one system, and a runtime for another refuses such a file. `il-only.ps1` takes that
-code out of use in the file's headers. The IL stays as Microsoft made it, but the signatures of these files are not valid any more. They name 64-bit
-ARM as their processor, so an x64 runtime does not load them.
+Changed are the assemblies with precompiled code (ReadyToRun): it is for one system, and a runtime for another refuses such a file. `IlOnly` takes that code
+out with [LeXtudio.Metadata.Mutable](https://github.com/lextudio/AssemblyTools), and compares each new file with the old one: metadata, MVID, IL, data of
+fields, resources and strong name are the same bytes. The files are for any processor then, and their signatures are not valid any more. An assembly that
+needs its native code would stay as it is, and `manifest.json` would name it.
 
 ## How to use it
 
@@ -41,11 +42,11 @@ With PowerShell 7 and the .NET SDK 11:
 ```
 ./build.ps1        # downloads the archive that sources.json names, checks its hash, and selects the files into artifacts/package
 ./pack.ps1         # makes artifacts/packages/LeXtudio.PortableSdk.<version>.nupkg
-./tests/run.ps1    # restores the package and builds programs in three languages with the SDK in it; needs a 64-bit ARM machine
+./tests/run.ps1    # restores the package and builds programs in three languages with the SDK in it
 ```
 
 `update.ps1 <version>` moves `sources.json` to another SDK, with the hash from Microsoft's list of releases. The version of the package is in
-`LeXtudio.PortableSdk.csproj`. A tag with that version, like `v11.0.101`, publishes the package to lextudio's GitHub Packages. `compare.ps1`
+`LeXtudio.PortableSdk.csproj`. A tag with that version, like `v11.0.101.1`, publishes the package to lextudio's GitHub Packages. `compare.ps1`
 compares two selections. The archive is the one for Linux, because some files of the one for Windows have another license.
 
 ## License

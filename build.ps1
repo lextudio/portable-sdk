@@ -93,17 +93,23 @@ function Add-Rest([string]$below) {
 }
 Add-Rest ''
 
-$changed = @(& "$PSScriptRoot/il-only.ps1" $target)
+# Precompiled code is for one system, and a runtime for another refuses such a file.
+$dotnet = $env:DOTNET ? $env:DOTNET : 'dotnet'
+$said = & $dotnet run --project "$PSScriptRoot/IlOnly" -c Release -- $target
+if ($LASTEXITCODE -ne 0) { throw 'The precompiled code was not taken out.' }
+[string[]]$changed = $said.Where({ $_.StartsWith('changed ', 'Ordinal') }).ForEach({ $_.Substring('changed '.Length) })
+[string[]]$native = $said.Where({ $_.StartsWith('kept ', 'Ordinal') }).ForEach({ $_.Substring('kept '.Length) })
 $removed.Sort([StringComparer]::Ordinal)
 [IO.File]::WriteAllLines("$package/removed-files.txt", $removed)
-[IO.File]::WriteAllLines("$package/changed-files.txt", [string[]]$changed)
+[IO.File]::WriteAllLines("$package/changed-files.txt", $changed)
 [ordered]@{
     sdk = $version
     runtime = $runtime
     source = $Installed ? 'an installed SDK, for a trial' : $sources.url
     sha512 = $Installed ? '' : $sources.sha512
-    changes = 'Files were left out (removed-files.txt). Precompiled code was taken out of use in assemblies, which leaves their IL as Microsoft made it (changed-files.txt).'
+    changes = 'Files were left out (removed-files.txt). Precompiled code was taken out of assemblies, which leaves their metadata, IL and resources as Microsoft made them (changed-files.txt).'
+    assembliesWithNativeCode = $native  # still in the package, as Microsoft made them
 } | ConvertTo-Json | Set-Content "$package/manifest.json"
 
 $files = [IO.DirectoryInfo]::new($target).GetFiles('*', [IO.SearchOption]::AllDirectories)
-"$($files.Count) files with $([Math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)) MB; $($changed.Count) assemblies changed; $($removed.Count) files and folders left out"
+"$($files.Count) files with $([Math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1)) MB; $($changed.Count) assemblies changed, $($native.Count) left with native code; $($removed.Count) files and folders left out"

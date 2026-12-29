@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <!-- The SDK's version; a fourth number counts the packages of the same SDK. -->
-    <Version>11.0.101</Version>
+    <Version>11.0.101.1</Version>
     <Authors>LeXtudio Inc.</Authors>
     <Description>An unofficial selection of the .NET SDK for hosts that can start no processes: its managed part, without native programs and without precompiled code. Not made or supported by Microsoft.</Description>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>

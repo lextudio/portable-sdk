@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: package
+    runs-on: ubuntu-24.04-arm  # tests/run.ps1 needs this processor
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - shell: pwsh
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./build.ps1
+          ./pack.ps1 -Tag $env:TAG
+          ./tests/run.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LeXtudio.PortableSdk
+          path: artifacts/packages
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

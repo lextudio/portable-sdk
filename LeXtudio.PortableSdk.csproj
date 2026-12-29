@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Only files: what build.ps1 has selected. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- The SDK's version; a fourth number counts the packages of the same SDK. -->
+    <Version>11.0.101</Version>
+    <Authors>LeXtudio Inc.</Authors>
+    <Description>An unofficial selection of the .NET SDK for hosts that can start no processes: its managed part, without native programs and without precompiled code. Not made or supported by Microsoft.</Description>
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/lextudio/portable-sdk</RepositoryUrl>
+    <PackageTags>sdk;msbuild;compiler</PackageTags>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- Otherwise NuGet leaves out files like .version, and the packages with the templates. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <!-- Assemblies outside lib and no lib at all, long paths, and what NuGet thinks of *.transform and _._ in the SDK. -->
+    <NoWarn>$(NoWarn);NU5100;NU5128;NU5123;NU5108;NU5109</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md;artifacts/package/*.*" Pack="true" PackagePath="/" />
+    <None Include="artifacts/package/dotnet/LICENSE.txt" Pack="true" PackagePath="/" />
+    <!-- NuGet adds the folders below. -->
+    <None Include="artifacts/package/dotnet/**/*" Pack="true" PackagePath="dotnet/" />
+  </ItemGroup>
+</Project>

@@ -45,8 +45,8 @@ With PowerShell 7 and the .NET SDK 11:
 ```
 
 `update.ps1 <version>` moves `sources.json` to another SDK, with the hash from Microsoft's list of releases. The version of the package is in
-`LeXtudio.PortableSdk.csproj`. `compare.ps1` compares two selections. The archive is the one for Linux, because some files of the one for Windows
-have another license.
+`LeXtudio.PortableSdk.csproj`. A tag with that version, like `v11.0.101`, publishes the package to lextudio's GitHub Packages. `compare.ps1`
+compares two selections. The archive is the one for Linux, because some files of the one for Windows have another license.
 
 ## License
 

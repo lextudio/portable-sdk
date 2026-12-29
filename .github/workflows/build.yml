@@ -1,5 +1,6 @@
 name: Build
 
+# A tag also publishes the package to lextudio's GitHub Packages. nuget.org gets it by hand, with a signature.
 on:
   push:
     branches: [master]
@@ -17,6 +18,9 @@ jobs:
     name: package
     runs-on: ubuntu-24.04-arm  # tests/run.ps1 needs this processor
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -37,3 +41,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+      - if: github.ref_type == 'tag'
+        run: dotnet nuget push 'artifacts/packages/*.nupkg' --source https://nuget.pkg.github.com/lextudio/index.json --api-key "$TOKEN" --skip-duplicate
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
